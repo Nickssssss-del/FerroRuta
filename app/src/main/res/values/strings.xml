@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">FerroRuta</string>
+    <string name="brand_tagline">Logística y Flota Ferretera</string>
+    <string name="auth_headline">Control total de tu flota y entregas</string>
+    <string name="auth_subheadline">Rastreo de rutas en tiempo real, avisos automáticos a clientes y control de inventario desde un panel profesional.</string>
+    <string name="auth_sign_in_google">Continuar con Google</string>
+    <string name="auth_sign_in_loading">Verificando credenciales…</string>
+    <string name="nav_routes">Rutas</string>
+    <string name="nav_deliveries">Entregas</string>
+    <string name="nav_inventory">Inventario</string>
+    <string name="nav_logistics">Logística</string>
+    <string name="cd_fleet_hero">Flota de camiones de carga de FerroRuta</string>
+    <string name="cd_warehouse_banner">Almacén industrial de materiales de ferretería</string>
+    <string name="cd_sign_out">Cerrar sesión</string>
+    <string name="cd_add_action">Agregar nuevo registro</string>
+    <string name="notification_channel_name">Alertas de Entregas a Clientes</string>
+    <string name="notification_channel_desc">Notificaciones automáticas sobre cambios de estado en pedidos de ferretería.</string>
+</resources>

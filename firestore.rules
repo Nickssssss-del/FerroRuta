@@ -1,0 +1,285 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+    function isValidVehicle(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 20 &&
+             data.plate is string && data.plate.size() >= 2 && data.plate.size() <= 20 &&
+             data.model is string && data.model.size() >= 2 && data.model.size() <= 60 &&
+             data.driverName is string && data.driverName.size() >= 2 && data.driverName.size() <= 60 &&
+             data.driverPhone is string && data.driverPhone.size() <= 25 &&
+             data.vehicleType in ['CAMION_3_5T', 'TORTON', 'PICKUP', 'PLATAFORMA'] &&
+             data.status in ['EN_RUTA', 'CARGANDO', 'DISPONIBLE', 'MANTENIMIENTO'] &&
+             data.capacityKg is int && data.capacityKg > 0 && data.capacityKg <= 50000 &&
+             data.currentLoadKg is int && data.currentLoadKg >= 0 && data.currentLoadKg <= 50000 &&
+             data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.speedKmh is number && data.speedKmh >= 0.0 && data.speedKmh <= 160.0 &&
+             data.routeProgress is number && data.routeProgress >= 0.0 && data.routeProgress <= 1.0 &&
+             data.currentZone is string && data.currentZone.size() <= 80 &&
+             data.gpsLiveActive is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDelivery(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderCode is string && data.orderCode.size() >= 2 && data.orderCode.size() <= 30 &&
+             data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80 &&
+             data.customerPhone is string && data.customerPhone.size() >= 3 && data.customerPhone.size() <= 25 &&
+             data.deliveryAddress is string && data.deliveryAddress.size() >= 3 && data.deliveryAddress.size() <= 180 &&
+             data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 60 &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 240 &&
+             data.totalWeightKg is number && data.totalWeightKg >= 0.0 && data.totalWeightKg <= 50000.0 &&
+             data.priority in ['NORMAL', 'URGENTE', 'OBRA'] &&
+             data.status in ['PENDIENTE', 'CARGANDO', 'EN_RUTA', 'PROXIMO', 'ENTREGADO', 'INCIDENCIA'] &&
+             data.assignedVehicleId is string && data.assignedVehicleId.size() <= 128 &&
+             data.assignedVehicleCode is string && data.assignedVehicleCode.size() <= 30 &&
+             data.etaMinutes is int && data.etaMinutes >= 0 && data.etaMinutes <= 1440 &&
+             data.stopProgress is number && data.stopProgress >= 0.0 && data.stopProgress <= 1.0 &&
+             data.notes is string && data.notes.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 30 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+             data.category in ['CONSTRUCCION', 'HERRAMIENTAS', 'PLOMERIA', 'ELECTRICO', 'FIJACIONES', 'ACABADOS'] &&
+             data.stock is int && data.stock >= 0 && data.stock <= 1000000 &&
+             data.minStock is int && data.minStock >= 0 && data.minStock <= 100000 &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 25 &&
+             data.weightKg is number && data.weightKg >= 0.0 && data.weightKg <= 10000.0 &&
+             data.aisleLocation is string && data.aisleLocation.size() >= 1 && data.aisleLocation.size() <= 40 &&
+             data.unitPrice is number && data.unitPrice >= 0.0 && data.unitPrice <= 1000000.0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotification(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.deliveryId is string && data.deliveryId.size() <= 128 &&
+             data.orderCode is string && data.orderCode.size() >= 1 && data.orderCode.size() <= 30 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.customerPhone is string && data.customerPhone.size() <= 25 &&
+             data.channel in ['PUSH', 'SMS', 'WHATSAPP'] &&
+             data.triggerStatus in ['PENDIENTE', 'CARGANDO', 'EN_RUTA', 'PROXIMO', 'ENTREGADO', 'INCIDENCIA'] &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+             data.delivered is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSettings(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.autoNotifyDispatch is bool &&
+             data.autoNotifyNearby is bool &&
+             data.autoNotifyDelivered is bool &&
+             data.defaultChannel in ['PUSH', 'SMS', 'WHATSAPP'] &&
+             data.depotName is string && data.depotName.size() >= 1 && data.depotName.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- USER-SCOPED LOGISTICS COLLECTIONS ---
+    match /users/{userId} {
+
+      match /vehicles/{vehicleId} {
+        allow get: if isOwner(userId) && isValidId(vehicleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(vehicleId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'code', 'plate', 'model', 'driverName', 'driverPhone',
+                           'vehicleType', 'status', 'capacityKg', 'currentLoadKg',
+                           'latitude', 'longitude', 'speedKmh', 'routeProgress',
+                           'currentZone', 'gpsLiveActive', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'code', 'plate', 'model', 'driverName', 'driverPhone',
+                           'vehicleType', 'status', 'capacityKg', 'currentLoadKg',
+                           'latitude', 'longitude', 'speedKmh', 'routeProgress',
+                           'currentZone', 'gpsLiveActive', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidVehicle(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(vehicleId) &&
+                         isValidVehicle(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Telemetry / GPS position & route progress update
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'latitude', 'longitude', 'speedKmh', 'routeProgress',
+                             'currentZone', 'gpsLiveActive', 'status', 'updatedAt'
+                           ]) ||
+                           // Action: Fleet dispatch & assignment update
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'code', 'plate', 'model', 'driverName', 'driverPhone',
+                             'vehicleType', 'status', 'capacityKg', 'currentLoadKg',
+                             'currentZone', 'updatedAt'
+                           ])
+                         );
+        allow delete: if isOwner(userId) && isValidId(vehicleId);
+      }
+
+      match /deliveries/{deliveryId} {
+        allow get: if isOwner(userId) && isValidId(deliveryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(deliveryId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'orderCode', 'customerName', 'customerPhone',
+                           'deliveryAddress', 'zone', 'itemsSummary', 'totalWeightKg',
+                           'priority', 'status', 'assignedVehicleId', 'assignedVehicleCode',
+                           'etaMinutes', 'stopProgress', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'orderCode', 'customerName', 'customerPhone',
+                           'deliveryAddress', 'zone', 'itemsSummary', 'totalWeightKg',
+                           'priority', 'status', 'assignedVehicleId', 'assignedVehicleCode',
+                           'etaMinutes', 'stopProgress', 'notes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDelivery(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(deliveryId) &&
+                         isValidDelivery(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         // Terminal State Locking: Once ENTREGADO, order state is locked
+                         existing().status != 'ENTREGADO' &&
+                         (
+                           // Action: Status & ETA progression
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'etaMinutes', 'stopProgress', 'notes', 'updatedAt'
+                           ]) ||
+                           // Action: Vehicle assignment & dispatch details
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'assignedVehicleId', 'assignedVehicleCode', 'status',
+                             'etaMinutes', 'stopProgress', 'priority', 'notes', 'updatedAt'
+                           ])
+                         );
+        allow delete: if isOwner(userId) && isValidId(deliveryId);
+      }
+
+      match /inventory/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'sku', 'name', 'category', 'stock', 'minStock',
+                           'unit', 'weightKg', 'aisleLocation', 'unitPrice', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sku', 'name', 'category', 'stock', 'minStock',
+                           'unit', 'weightKg', 'aisleLocation', 'unitPrice', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidInventoryItem(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidInventoryItem(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Quick stock adjustment
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'stock', 'updatedAt'
+                           ]) ||
+                           // Action: Full product edit
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'sku', 'name', 'category', 'stock', 'minStock',
+                             'unit', 'weightKg', 'aisleLocation', 'unitPrice', 'updatedAt'
+                           ])
+                         );
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId) && isValidId(notificationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(notificationId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'deliveryId', 'orderCode', 'customerName', 'customerPhone',
+                           'channel', 'triggerStatus', 'message', 'delivered', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'deliveryId', 'orderCode', 'customerName', 'customerPhone',
+                           'channel', 'triggerStatus', 'message', 'delivered', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidNotification(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(notificationId) &&
+                         isValidNotification(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['delivered', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(notificationId);
+      }
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'autoNotifyDispatch', 'autoNotifyNearby',
+                           'autoNotifyDelivered', 'defaultChannel', 'depotName',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'autoNotifyDispatch', 'autoNotifyNearby',
+                           'autoNotifyDelivered', 'defaultChannel', 'depotName',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSettings(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         isValidSettings(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'autoNotifyDispatch', 'autoNotifyNearby', 'autoNotifyDelivered',
+                           'defaultChannel', 'depotName', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+    }
+  }
+}

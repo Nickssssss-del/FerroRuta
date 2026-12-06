@@ -1,0 +1,405 @@
+{
+  "entities": {
+    "CargoVehicle": {
+      "title": "CargoVehicle",
+      "description": "Hardware store cargo vehicle tracked in real time.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner operator Firebase Auth UID."
+        },
+        "code": {
+          "type": "string",
+          "description": "Internal unit code (e.g. FR-01)."
+        },
+        "plate": {
+          "type": "string",
+          "description": "Vehicle license plate."
+        },
+        "model": {
+          "type": "string",
+          "description": "Truck make and model."
+        },
+        "driverName": {
+          "type": "string",
+          "description": "Assigned driver full name."
+        },
+        "driverPhone": {
+          "type": "string",
+          "description": "Driver contact phone number."
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": ["CAMION_3_5T", "TORTON", "PICKUP", "PLATAFORMA"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["EN_RUTA", "CARGANDO", "DISPONIBLE", "MANTENIMIENTO"]
+        },
+        "capacityKg": {
+          "type": "integer",
+          "description": "Maximum payload capacity in kg."
+        },
+        "currentLoadKg": {
+          "type": "integer",
+          "description": "Current loaded cargo weight in kg."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latest GPS latitude."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Latest GPS longitude."
+        },
+        "speedKmh": {
+          "type": "number",
+          "description": "Current speed in km/h."
+        },
+        "routeProgress": {
+          "type": "number",
+          "description": "Normalized route completion 0.0 to 1.0."
+        },
+        "currentZone": {
+          "type": "string",
+          "description": "Current delivery zone or corridor."
+        },
+        "gpsLiveActive": {
+          "type": "boolean",
+          "description": "Whether live device GPS telemetry is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "code",
+        "plate",
+        "model",
+        "driverName",
+        "driverPhone",
+        "vehicleType",
+        "status",
+        "capacityKg",
+        "currentLoadKg",
+        "latitude",
+        "longitude",
+        "speedKmh",
+        "routeProgress",
+        "currentZone",
+        "gpsLiveActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "Hardware store customer delivery order assigned to a route and vehicle.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner operator Firebase Auth UID."
+        },
+        "orderCode": {
+          "type": "string",
+          "description": "Delivery order code (e.g. ENT-1042)."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer or construction site name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer phone for automated notifications."
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "description": "Full street address."
+        },
+        "zone": {
+          "type": "string",
+          "description": "Logistics zone name."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "description": "Summary of hardware materials in the shipment."
+        },
+        "totalWeightKg": {
+          "type": "number",
+          "description": "Total cargo weight in kg."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["NORMAL", "URGENTE", "OBRA"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDIENTE", "CARGANDO", "EN_RUTA", "PROXIMO", "ENTREGADO", "INCIDENCIA"]
+        },
+        "assignedVehicleId": {
+          "type": "string",
+          "description": "Assigned CargoVehicle document ID or empty string."
+        },
+        "assignedVehicleCode": {
+          "type": "string",
+          "description": "Assigned vehicle code or empty string."
+        },
+        "etaMinutes": {
+          "type": "integer",
+          "description": "Estimated minutes to arrival."
+        },
+        "stopProgress": {
+          "type": "number",
+          "description": "Route progress fraction 0.0 to 1.0."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Delivery notes or incident details."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "orderCode",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "zone",
+        "itemsSummary",
+        "totalWeightKg",
+        "priority",
+        "status",
+        "assignedVehicleId",
+        "assignedVehicleCode",
+        "etaMinutes",
+        "stopProgress",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Hardware store warehouse inventory item.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner operator Firebase Auth UID."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Unique product SKU."
+        },
+        "name": {
+          "type": "string",
+          "description": "Hardware product name."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["CONSTRUCCION", "HERRAMIENTAS", "PLOMERIA", "ELECTRICO", "FIJACIONES", "ACABADOS"]
+        },
+        "stock": {
+          "type": "integer",
+          "description": "Current stock count."
+        },
+        "minStock": {
+          "type": "integer",
+          "description": "Minimum stock alert threshold."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of measure (bultos, piezas, etc.)."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Weight per unit in kg."
+        },
+        "aisleLocation": {
+          "type": "string",
+          "description": "Warehouse aisle and rack code."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price in local currency."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sku",
+        "name",
+        "category",
+        "stock",
+        "minStock",
+        "unit",
+        "weightKg",
+        "aisleLocation",
+        "unitPrice",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerNotification": {
+      "title": "CustomerNotification",
+      "description": "Automated customer notification dispatched on delivery status changes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner operator Firebase Auth UID."
+        },
+        "deliveryId": {
+          "type": "string",
+          "description": "Related DeliveryOrder document ID."
+        },
+        "orderCode": {
+          "type": "string",
+          "description": "Delivery order code."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer recipient name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer recipient phone."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["PUSH", "SMS", "WHATSAPP"]
+        },
+        "triggerStatus": {
+          "type": "string",
+          "enum": ["PENDIENTE", "CARGANDO", "EN_RUTA", "PROXIMO", "ENTREGADO", "INCIDENCIA"]
+        },
+        "message": {
+          "type": "string",
+          "description": "Notification message sent to the customer."
+        },
+        "delivered": {
+          "type": "boolean",
+          "description": "Whether notification dispatch succeeded."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "deliveryId",
+        "orderCode",
+        "customerName",
+        "customerPhone",
+        "channel",
+        "triggerStatus",
+        "message",
+        "delivered",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LogisticsSettings": {
+      "title": "LogisticsSettings",
+      "description": "Automated notification and depot configuration per operator.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner operator Firebase Auth UID."
+        },
+        "autoNotifyDispatch": {
+          "type": "boolean"
+        },
+        "autoNotifyNearby": {
+          "type": "boolean"
+        },
+        "autoNotifyDelivered": {
+          "type": "boolean"
+        },
+        "defaultChannel": {
+          "type": "string",
+          "enum": ["PUSH", "SMS", "WHATSAPP"]
+        },
+        "depotName": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "autoNotifyDispatch",
+        "autoNotifyNearby",
+        "autoNotifyDelivered",
+        "defaultChannel",
+        "depotName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/CargoVehicle" },
+      "description": "Operator-scoped hardware store cargo vehicles."
+    },
+    "/users/{userId}/deliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/DeliveryOrder" },
+      "description": "Operator-scoped delivery orders and route status."
+    },
+    "/users/{userId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Operator-scoped hardware warehouse inventory items."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CustomerNotification" },
+      "description": "Automated customer delivery status notifications log."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/LogisticsSettings" },
+      "description": "Operator logistics and auto-notification preferences."
+    }
+  }
+}

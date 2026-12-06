@@ -1,0 +1,6 @@
+{
+  "name": "FerroRuta",
+  "description": "Monitoreo de vehículos de carga en tiempo real, gestión de entregas, notificaciones a clientes e inventario para ferretería.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
